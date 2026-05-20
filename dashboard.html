@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Automatic Hand Sanitizer Dashboard</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div id="loginPage">
+    <div class="login-box">
+        <h2><i class="fa-solid fa-pump-soap"></i> Login</h2>
+        <p>Automatic Hand Sanitizer System</p>
+
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+
+        <button onclick="login()">
+            <i class="fa-solid fa-right-to-bracket"></i> Login
+        </button>
+
+        <div id="loginError"></div>
+        <p class="default-account">Default: admin / admin123</p>
+    </div>
+</div>
+
+<div id="mainSystem">
+    <div class="sidebar">
+
+        <div class="sidebar-title">
+            <div class="logo-box">
+                <i class="fa-solid fa-pump-soap"></i>
+            </div>
+
+            <div class="sidebar-text">
+                <h2>Hand Sanitizer</h2>
+                <p>Monitoring System</p>
+            </div>
+        </div>
+
+        <a class="active" onclick="showSection('dashboard', this)">
+            <i class="fa-solid fa-table-columns"></i> Dashboard
+        </a>
+
+        <a onclick="showSection('monitoring', this)">
+            <i class="fa-solid fa-microchip"></i> Monitoring
+        </a>
+
+        <a onclick="showSection('settings', this)">
+            <i class="fa-solid fa-gear"></i> Settings
+        </a>
+
+        <a onclick="showSection('about', this)">
+            <i class="fa-solid fa-circle-info"></i> About
+        </a>
+
+        <button class="logout-btn" onclick="logout()">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+    </div>
+
+    <div class="main-content">
+
+        <div class="header">
+            <div>
+                <h1 id="systemTitle">Automatic Hand Sanitizer Dashboard</h1>
+                <p>Real-time monitoring system using Arduino and ultrasonic sensor</p>
+            </div>
+
+            <div class="header-badge">
+                <i class="fa-solid fa-circle"></i> Live System
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="section active">
+
+            <div class="cards">
+                <div class="card">
+                    <h3><i class="fa-solid fa-ruler"></i> Latest Distance</h3>
+                    <div id="distance" class="value">--</div>
+                    <p>cm</p>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fa-solid fa-circle-check"></i> Device Status</h3>
+                    <div id="status">⚪ Idle</div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fa-solid fa-hand-holding-droplet"></i> Dispense Count</h3>
+                    <div id="dispenseCount" class="value">0</div>
+                    <p>times</p>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fa-solid fa-arrows-left-right"></i> Detection Range</h3>
+                    <div id="rangeDisplayDashboard" class="value">10</div>
+                    <p>cm</p>
+                </div>
+            </div>
+
+            <div class="table-box">
+                <div class="box-header">
+                    <h3><i class="fa-solid fa-list-check"></i> Activity Logs</h3>
+                    <span>Latest dispensing records</span>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Activity</th>
+                            <th>Distance</th>
+                            <th>Status</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activityTable"></tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button onclick="prevPage()">Prev</button>
+                <span id="pageInfo">Page 1</span>
+                <button onclick="nextPage()">Next</button>
+            </div>
+        </div>
+
+        <!-- MONITORING -->
+        <div id="monitoring" class="section">
+            <div class="cards">
+                <div class="card">
+                    <h3><i class="fa-solid fa-satellite-dish"></i> Sensor Status</h3>
+                    <span id="sensorStatus" class="badge gray">Waiting</span>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fa-solid fa-robot"></i> Servo Motor</h3>
+                    <span id="servoStatus" class="badge gray">Idle</span>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fa-solid fa-wifi"></i> Connection</h3>
+                    <span id="connectionStatus" class="badge red">Disconnected</span>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fa-solid fa-arrows-left-right"></i> Detection Range</h3>
+                    <div id="rangeDisplayMonitoring" class="value">10</div>
+                    <p>cm</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div id="settings" class="section">
+
+            <div class="settings-grid">
+
+                <div class="settings-box">
+                    <h3><i class="fa-solid fa-sliders"></i> Device Settings</h3>
+
+                    <label>Device Name</label>
+                    <input type="text" id="deviceNameInput" value="Automatic Hand Sanitizer">
+
+                    <label>Detection Distance Limit</label>
+                    <input type="number" id="rangeInput" value="10" min="1">
+
+                    <label>Notification</label>
+                    <select id="notificationInput">
+                        <option value="Enabled">Enabled</option>
+                        <option value="Disabled">Disabled</option>
+                    </select>
+
+                    <button onclick="saveSettings()">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Settings
+                    </button>
+                </div>
+
+                <div class="settings-box">
+    <h3><i class="fa-solid fa-palette"></i> Appearance</h3>
+
+    <label>Theme Mode</label>
+    <select id="themeMode">
+        <option value="light">Light Mode</option>
+        <option value="dark">Dark Mode</option>
+    </select>
+
+    <label>Theme Color</label>
+    <select id="themeColor">
+        <option value="blue">Blue</option>
+        <option value="green">Green</option>
+        <option value="purple">Purple</option>
+    </select>
+
+    <label>Dashboard Layout</label>
+    <select id="dashboardLayout">
+        <option value="default">Default View</option>
+        <option value="compact">Compact View</option>
+    </select>
+
+    <button onclick="saveAppearance()">
+        <i class="fa-solid fa-palette"></i> Save Appearance
+    </button>
+</div>
+                <div class="settings-box">
+                    <h3><i class="fa-solid fa-microchip"></i> System Information</h3>
+
+                    <label>System Version</label>
+                    <input type="text" value="Version 1.0" disabled>
+
+                    <label>Connection Port</label>
+                    <input type="text" value="COM5" disabled>
+
+                    <label>WebSocket Server</label>
+                    <input type="text" value="ws://127.0.0.1:6789" disabled>
+                </div>
+
+                <div class="settings-box">
+                    <h3><i class="fa-solid fa-shield-halved"></i> Security</h3>
+
+                    <label>Current User</label>
+                    <input type="text" value="Administrator" disabled>
+
+                    <label>Access Level</label>
+                    <input type="text" value="Full Access" disabled>
+
+                    <label>Login Status</label>
+                    <input type="text" value="Active Session" disabled>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ABOUT -->
+        <div id="about" class="section">
+
+            <div class="about-grid">
+
+                <div class="about-card">
+                    <h3><i class="fa-solid fa-circle-info"></i> System Overview</h3>
+                    <p>
+                        This Automatic Hand Sanitizer Monitoring System is designed to monitor
+                        distance detection, dispensing activity, and device status in real time.
+                    </p>
+                </div>
+
+                <div class="about-card">
+                    <h3><i class="fa-solid fa-microchip"></i> Technologies Used</h3>
+                    <ul>
+                        <li>Arduino UNO</li>
+                        <li>Ultrasonic Sensor</li>
+                        <li>Servo Motor</li>
+                        <li>Python WebSocket Server</li>
+                        <li>HTML, JavaScript and MySQL Database</li>
+                    </ul>
+                </div>
+
+                <div class="about-card">
+                    <h3><i class="fa-solid fa-star"></i> Main Features</h3>
+                    <ul>
+                        <li>Real-time hand detection monitoring</li>
+                        <li>Automatic sanitizer dispensing</li>
+                        <li>Activity logs with database storage</li>
+                        <li>Adjustable detection range</li>
+                        <li>Responsive admin dashboard</li>
+                    </ul>
+                </div>
+
+                <div class="about-card">
+                    <h3><i class="fa-solid fa-users"></i> Developer Information</h3>
+                    <p>
+                        Developed as an IoT-based monitoring project for an automatic
+                        hand sanitizer system using Arduino and web technologies.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script src="./script.js"></script>
+
+</body>
+</html>
